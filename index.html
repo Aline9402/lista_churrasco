@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Lista de Compras para Churrasco</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #fff8f0;
+        }
+        
+        .card {
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .checkbox-item:checked + label {
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .checkbox-item:checked + label .card {
+            border-color: #e53e3e;
+            background-color: #fff5f5;
+        }
+        
+        @media print {
+            .no-print {
+                display: none;
+            }
+            
+            .print-only {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen bg-gradient-to-br from-red-50 to-orange-50">
+        <div class="container mx-auto px-4 py-8">
+            <header class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-red-700 mb-2">Gerador de Lista de Churrasco</h1>
+                <p class="text-gray-600">Planeje seu churrasco perfeito com a quantidade certa de ingredientes</p>
+            </header>
+            
+            <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-md overflow-hidden mb-8">
+                <div class="p-6">
+                    <div class="mb-6">
+                        <label for="pessoas" class="block text-lg font-medium text-gray-700 mb-2">Número de pessoas:</label>
+                        <div class="flex items-center">
+                            <button id="diminuir" class="bg-red-600 text-white px-4 py-2 rounded-l-lg hover:bg-red-700 focus:outline-none">-</button>
+                            <input type="number" id="pessoas" min="1" value="10" class="w-20 text-center py-2 border-t border-b border-gray-300 focus:outline-none text-xl font-bold">
+                            <button id="aumentar" class="bg-red-600 text-white px-4 py-2 rounded-r-lg hover:bg-red-700 focus:outline-none">+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4">Selecione os itens para seu churrasco:</h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="itens-container">
+                            <!-- Os itens serão inseridos aqui via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-md overflow-hidden mb-8">
+                <div class="p-6">
+                    <h2 class="text-2xl font-bold text-red-700 mb-4">Sua Lista de Compras</h2>
+                    <div id="lista-compras" class="space-y-2">
+                        <p class="text-gray-500 italic">Selecione os itens acima para gerar sua lista</p>
+                    </div>
+                    
+                    <div class="mt-6 flex flex-wrap gap-4">
+                        <button id="btn-imprimir" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 focus:outline-none flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                            </svg>
+                            Imprimir Lista
+                        </button>
+                        
+                        <button id="btn-limpar" class="bg-gray-200 text-gray-800 px-6 py-2 rounded-lg hover:bg-gray-300 focus:outline-none flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            Limpar Seleção
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const itensCarne = [
+                { id: 'picanha', nome: 'Picanha', quantidade: 0.3, unidade: 'kg', imagem: '🥩' },
+                { id: 'maminha', nome: 'Maminha', quantidade: 0.25, unidade: 'kg', imagem: '🥩' },
+                { id: 'costela', nome: 'Costela', quantidade: 0.4, unidade: 'kg', imagem: '🍖' },
+                { id: 'linguica', nome: 'Linguiça', quantidade: 0.2, unidade: 'kg', imagem: '🌭' },
+                { id: 'frango', nome: 'Coxa de Frango', quantidade: 0.3, unidade: 'kg', imagem: '🍗' },
+                { id: 'coracao', nome: 'Coração de Frango', quantidade: 0.15, unidade: 'kg', imagem: '❤️' }
+            ];
+            
+            const itensAcompanhamento = [
+                { id: 'pao-alho', nome: 'Pão de Alho', quantidade: 2, unidade: 'unid', imagem: '🥖' },
+                { id: 'queijo', nome: 'Queijo Coalho', quantidade: 0.1, unidade: 'kg', imagem: '🧀' },
+                { id: 'farofa', nome: 'Farofa Pronta', quantidade: 0.1, unidade: 'kg', imagem: '🌽' },
+                { id: 'vinagrete', nome: 'Vinagrete', quantidade: 0.1, unidade: 'kg', imagem: '🍅' },
+                { id: 'arroz', nome: 'Arroz', quantidade: 0.1, unidade: 'kg', imagem: '🍚' },
+                { id: 'pao', nome: 'Pão Francês', quantidade: 3, unidade: 'unid', imagem: '🍞' }
+            ];
+            
+            const itensBebida = [
+                { id: 'cerveja', nome: 'Cerveja', quantidade: 3, unidade: 'latas', imagem: '🍺' },
+                { id: 'refrigerante', nome: 'Refrigerante', quantidade: 0.5, unidade: 'L', imagem: '🥤' },
+                { id: 'agua', nome: 'Água', quantidade: 0.3, unidade: 'L', imagem: '💧' },
+                { id: 'suco', nome: 'Suco', quantidade: 0.3, unidade: 'L', imagem: '🧃' }
+            ];
+            
+            const itensDescartaveis = [
+                { id: 'carvao', nome: 'Carvão', quantidade: 1, unidade: 'kg', imagem: '⚫' },
+                { id: 'guardanapo', nome: 'Guardanapos', quantidade: 5, unidade: 'unid', imagem: '🧻' },
+                { id: 'copos', nome: 'Copos Descartáveis', quantidade: 3, unidade: 'unid', imagem: '🥤' },
+                { id: 'pratos', nome: 'Pratos Descartáveis', quantidade: 3, unidade: 'unid', imagem: '🍽️' }
+            ];
+            
+            const categorias = [
+                { id: 'carnes', nome: 'Carnes', itens: itensCarne, icone: '🥩' },
+                { id: 'acompanhamentos', nome: 'Acompanhamentos', itens: itensAcompanhamento, icone: '🍽️' },
+                { id: 'bebidas', nome: 'Bebidas', itens: itensBebida, icone: '🍺' },
+                { id: 'descartaveis', nome: 'Descartáveis e Outros', itens: itensDescartaveis, icone: '🧻' }
+            ];
+            
+            const itensContainer = document.getElementById('itens-container');
+            const listaCompras = document.getElementById('lista-compras');
+            const inputPessoas = document.getElementById('pessoas');
+            const btnDiminuir = document.getElementById('diminuir');
+            const btnAumentar = document.getElementById('aumentar');
+            const btnImprimir = document.getElementById('btn-imprimir');
+            const btnLimpar = document.getElementById('btn-limpar');
+            
+            // Renderizar categorias e itens
+            categorias.forEach(categoria => {
+                const categoriaEl = document.createElement('div');
+                categoriaEl.className = 'col-span-full mb-4';
+                categoriaEl.innerHTML = `
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2 flex items-center">
+                        <span class="mr-2">${categoria.icone}</span>
+                        ${categoria.nome}
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 categoria-itens" data-categoria="${categoria.id}">
+                    </div>
+                `;
+                itensContainer.appendChild(categoriaEl);
+                
+                const categoriaItensEl = categoriaEl.querySelector('.categoria-itens');
+                
+                categoria.itens.forEach(item => {
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'item-churrasco';
+                    itemEl.innerHTML = `
+                        <input type="checkbox" id="${item.id}" class="checkbox-item hidden" data-item='${JSON.stringify(item)}'>
+                        <label for="${item.id}" class="cursor-pointer block">
+                            <div class="card border border-gray-200 rounded-lg p-3 bg-white hover:bg-gray-50">
+                                <div class="flex items-center">
+                                    <div class="text-3xl mr-3">${item.imagem}</div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">${item.nome}</h4>
+                                        <p class="text-sm text-gray-500">
+                                            <span class="quantidade-item">${calcularQuantidade(item, inputPessoas.value)}</span> 
+                                            ${item.unidade}/pessoa
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                    `;
+                    categoriaItensEl.appendChild(itemEl);
+                });
+            });
+            
+            // Funções para manipular a quantidade de pessoas
+            btnDiminuir.addEventListener('click', function() {
+                if (inputPessoas.value > 1) {
+                    inputPessoas.value = parseInt(inputPessoas.value) - 1;
+                    atualizarQuantidades();
+                }
+            });
+            
+            btnAumentar.addEventListener('click', function() {
+                inputPessoas.value = parseInt(inputPessoas.value) + 1;
+                atualizarQuantidades();
+            });
+            
+            inputPessoas.addEventListener('change', function() {
+                if (inputPessoas.value < 1) {
+                    inputPessoas.value = 1;
+                }
+                atualizarQuantidades();
+            });
+            
+            // Atualizar lista de compras quando um item é selecionado
+            document.querySelectorAll('.checkbox-item').forEach(checkbox => {
+                checkbox.addEventListener('change', atualizarListaCompras);
+            });
+            
+            // Botão de imprimir
+            btnImprimir.addEventListener('click', function() {
+                window.print();
+            });
+            
+            // Botão de limpar seleção
+            btnLimpar.addEventListener('click', function() {
+                document.querySelectorAll('.checkbox-item').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                atualizarListaCompras();
+            });
+            
+            // Função para calcular a quantidade baseada no número de pessoas
+            function calcularQuantidade(item, numPessoas) {
+                const quantidade = item.quantidade * numPessoas;
+                
+                // Formatar número com no máximo 2 casas decimais
+                if (quantidade % 1 === 0) {
+                    return quantidade;
+                } else {
+                    return quantidade.toFixed(1);
+                }
+            }
+            
+            // Função para atualizar as quantidades exibidas
+            function atualizarQuantidades() {
+                document.querySelectorAll('.checkbox-item').forEach(checkbox => {
+                    const item = JSON.parse(checkbox.dataset.item);
+                    const quantidadeEl = checkbox.nextElementSibling.querySelector('.quantidade-item');
+                    quantidadeEl.textContent = calcularQuantidade(item, inputPessoas.value);
+                });
+                
+                atualizarListaCompras();
+            }
+            
+            // Função para atualizar a lista de compras
+            function atualizarListaCompras() {
+                const itensSelecionados = Array.from(document.querySelectorAll('.checkbox-item:checked')).map(checkbox => {
+                    const item = JSON.parse(checkbox.dataset.item);
+                    return {
+                        ...item,
+                        quantidadeTotal: calcularQuantidade(item, inputPessoas.value)
+                    };
+                });
+                
+                if (itensSelecionados.length === 0) {
+                    listaCompras.innerHTML = '<p class="text-gray-500 italic">Selecione os itens acima para gerar sua lista</p>';
+                    return;
+                }
+                
+                // Agrupar itens por categoria
+                const itensPorCategoria = {};
+                categorias.forEach(categoria => {
+                    const itensCategoria = itensSelecionados.filter(item => 
+                        categoria.itens.some(catItem => catItem.id === item.id)
+                    );
+                    
+                    if (itensCategoria.length > 0) {
+                        itensPorCategoria[categoria.nome] = itensCategoria;
+                    }
+                });
+                
+                // Gerar HTML da lista
+                let html = '';
+                
+                for (const [categoria, itens] of Object.entries(itensPorCategoria)) {
+                    html += `
+                        <div class="mb-4">
+                            <h3 class="font-semibold text-gray-700 mb-2">${categoria}</h3>
+                            <ul class="list-disc pl-5 space-y-1">
+                    `;
+                    
+                    itens.forEach(item => {
+                        html += `
+                            <li class="text-gray-700">
+                                ${item.nome}: <strong>${item.quantidadeTotal} ${item.unidade}</strong>
+                            </li>
+                        `;
+                    });
+                    
+                    html += `
+                            </ul>
+                        </div>
+                    `;
+                }
+                
+                html += `
+                    <div class="mt-4 pt-3 border-t border-gray-200">
+                        <p class="text-gray-600">Lista para <strong>${inputPessoas.value} pessoas</strong></p>
+                    </div>
+                `;
+                
+                listaCompras.innerHTML = html;
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96d1885a603bae54',t:'MTc1NDg1MDI5My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
